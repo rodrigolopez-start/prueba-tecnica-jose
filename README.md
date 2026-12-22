@@ -16,7 +16,7 @@ Aplicación web desarrollada en **Angular 20** para explorar personajes de la se
 El desarrollo se organiza por fases:
 
 - [x] **Fase 1:** inicialización del proyecto y estructura de carpetas
-- [ ] **Fase 2:** modelos y servicios (`CharacterService`, `FavoritesService`)
+- [x] **Fase 2:** modelos y servicios (`CharacterService`, `FavoritesService`)
 - [ ] **Fase 3:** componentes compartidos (tarjeta, loader, estado vacío)
 - [ ] **Fase 4:** vistas de listado, detalle, favoritos y routing
 - [ ] **Fase 5:** pruebas unitarias, Docker y documentación final
@@ -71,6 +71,9 @@ src/app/
 - **Organización `core` / `shared` / `features`:** separa lógica de dominio y servicios globales (`core`), UI reutilizable sin dependencia de una vista (`shared`) y pantallas de negocio (`features`), facilitando el lazy loading y el mantenimiento.
 - **SCSS sin framework de utilidades:** el alcance de la UI es acotado; SCSS con variables y componentes encapsulados resuelve el diseño responsive sin sumar dependencias innecesarias.
 - **TypeScript estricto:** activado por defecto en el scaffold, ayuda a detectar errores en el mapeo de las respuestas de la API en tiempo de compilación.
+- **`CharacterService` con `HttpParams` y normalización del 404:** los filtros (`page`, `name`, `status`) se agregan solo si tienen valor. La API de Rick and Morty responde `404` cuando una búsqueda no tiene resultados; el servicio lo convierte en una página vacía (`results: []`, `pages: 0`) para que la UI muestre un estado vacío y no un error. Otros errores (red, 5xx) se propagan para mostrar el estado de error.
+- **`FavoritesService` con Signals y `localStorage`:** la lista de favoritos es un `signal` de solo lectura expuesto hacia afuera, con un `computed` para el contador. Cada mutación valida duplicados por `id` antes de agregar, actualiza el signal y persiste el arreglo en `localStorage`; al iniciar, tolera datos corruptos o ausentes. Se sincroniza de forma síncrona en el método de guardado para que el estado y el almacenamiento no queden desfasados.
+- **`provideHttpClient()` a nivel raíz:** se registra en `app.config.ts` el proveedor funcional de `HttpClient`, coherente con el bootstrap standalone y sin `HttpClientModule`.
 
 ## Docker
 
