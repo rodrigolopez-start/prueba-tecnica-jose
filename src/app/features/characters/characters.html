@@ -1,0 +1,56 @@
+<section class="hero">
+  <h1 class="hero__title">Personajes</h1>
+  <p class="hero__subtitle">Explorá el multiverso, buscá por nombre y filtrá por estado.</p>
+</section>
+
+<div class="toolbar" role="search">
+  <label class="field field--search">
+    <span class="visually-hidden">Buscar por nombre</span>
+    <input type="search" placeholder="Buscar por nombre..." autocomplete="off" (input)="onSearch($event)" />
+  </label>
+
+  <label class="field">
+    <span class="visually-hidden">Filtrar por estado</span>
+    <select (change)="onStatusChange($event)">
+      @for (option of statusOptions; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+  </label>
+</div>
+
+@if (loading()) {
+  <app-loader />
+} @else if (error(); as message) {
+  <app-empty-state icon="⚠️" title="Algo salió mal" [message]="message">
+    <button type="button" class="btn" (click)="retry()">Reintentar</button>
+  </app-empty-state>
+} @else if (characters().length === 0) {
+  <app-empty-state
+    icon="🔍"
+    title="Sin resultados"
+    message="No se encontraron personajes con esos filtros. Probá con otro nombre o estado."
+  />
+} @else {
+  @if (info(); as pageInfo) {
+    <p class="results-count">{{ pageInfo.count }} personaje(s) encontrado(s)</p>
+  }
+
+  <div class="grid">
+    @for (character of characters(); track character.id) {
+      <app-character-card
+        [character]="character"
+        [isFavorite]="favorites.isFavorite(character.id)"
+        (favoriteToggled)="favorites.toggle($event)"
+      />
+    }
+  </div>
+
+  @if (info(); as pageInfo) {
+    <app-pagination
+      [page]="currentPage()"
+      [pages]="pageInfo.pages"
+      (pageChange)="goToPage($event)"
+    />
+  }
+}

@@ -1,0 +1,112 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(11, 22, 27, 0.84);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.site-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  min-height: 4.25rem;
+  padding-block: 0.5rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.brand__portal {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--color-portal);
+  box-shadow: 0 0 14px 4px rgba(151, 206, 76, 0.55);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.85rem;
+    border-radius: 999px;
+    color: var(--color-muted);
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
+
+    &:hover {
+      color: var(--color-text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+  }
+
+  .nav__link--active {
+    color: var(--color-bg);
+    background: var(--color-portal);
+
+    &:hover {
+      color: var(--color-bg);
+      background: var(--color-portal);
+    }
+  }
+}
+
+.nav__badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding-inline: 0.3rem;
+  border-radius: 999px;
+  background: var(--color-yellow);
+  color: #1a1a0a;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.nav__link--active .nav__badge {
+  background: var(--color-bg);
+  color: var(--color-portal);
+}
+
+.page {
+  flex: 1;
+  padding-block: 2rem 3rem;
+}
+
+.site-footer {
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: 0.85rem;
+
+  a {
+    color: var(--color-portal);
+  }
+}

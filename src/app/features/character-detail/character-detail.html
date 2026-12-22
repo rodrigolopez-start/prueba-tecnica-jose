@@ -1,0 +1,53 @@
+<a class="back-link" routerLink="/characters">← Volver a personajes</a>
+
+@if (loading()) {
+  <app-loader />
+} @else if (error(); as err) {
+  <app-empty-state icon="🛸" [title]="err.title" [message]="err.message">
+    <a class="btn" routerLink="/characters">Volver al listado</a>
+  </app-empty-state>
+} @else if (character(); as char) {
+  <article class="detail">
+    <div class="detail__media">
+      <img [src]="char.image" [alt]="char.name" />
+      <span class="detail__status" [class]="'detail__status status--' + char.status.toLowerCase()">
+        <span class="status-dot" aria-hidden="true"></span>
+        {{ char.status }}
+      </span>
+    </div>
+
+    <div class="detail__content">
+      <header class="detail__header">
+        <h1 class="detail__name">{{ char.name }}</h1>
+        <p class="detail__species">{{ char.species }}</p>
+      </header>
+
+      <dl class="facts">
+        <div class="fact">
+          <dt>Estado</dt>
+          <dd>{{ char.status }}</dd>
+        </div>
+        <div class="fact">
+          <dt>Especie</dt>
+          <dd>{{ char.species }}</dd>
+        </div>
+        <div class="fact">
+          <dt>Género</dt>
+          <dd>{{ char.gender }}</dd>
+        </div>
+        <div class="fact">
+          <dt>Origen</dt>
+          <dd>{{ char.origin.name }}</dd>
+        </div>
+        <div class="fact">
+          <dt>Última ubicación</dt>
+          <dd>{{ char.location.name }}</dd>
+        </div>
+        <div class="fact">
+          <dt>Episodios</dt>
+          <dd>{{ char.episode.length }}</dd>
+        </div>
+      </dl>
+    </div>
+  </article>
+}

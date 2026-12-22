@@ -18,7 +18,7 @@ El desarrollo se organiza por fases:
 - [x] **Fase 1:** inicialización del proyecto y estructura de carpetas
 - [x] **Fase 2:** modelos y servicios (`CharacterService`, `FavoritesService`)
 - [x] **Fase 3:** componentes compartidos (tarjeta, loader, estado vacío)
-- [ ] **Fase 4:** vistas de listado, detalle, favoritos y routing
+- [x] **Fase 4:** vistas de listado, detalle, favoritos y routing
 - [ ] **Fase 5:** pruebas unitarias, Docker y documentación final
 
 ## Instalación y ejecución local
@@ -61,8 +61,16 @@ src/app/
 │   └── favorites/       # Sección de favoritos (/favorites)
 ├── app.routes.ts        # Rutas con Lazy Loading (loadComponent)
 ├── app.config.ts        # Providers de la aplicación
-└── app.ts               # Componente raíz
+└── app.ts               # Componente raíz (header, navegación, outlet y footer)
 ```
+
+## Rutas
+
+| Ruta | Vista |
+| --- | --- |
+| `/characters` | Listado, búsqueda, filtro por estado y paginación (ruta inicial) |
+| `/character/:id` | Detalle del personaje |
+| `/favorites` | Personajes guardados como favoritos |
 
 ## Decisiones técnicas
 
@@ -76,6 +84,10 @@ src/app/
 - **`provideHttpClient()` a nivel raíz:** se registra en `app.config.ts` el proveedor funcional de `HttpClient`, coherente con el bootstrap standalone y sin `HttpClientModule`.
 - **Componentes compartidos presentacionales:** `CharacterCard` recibe el personaje y el estado de favorito por `input()` y emite la acción por `output()`, sin inyectar servicios. Así la misma tarjeta sirve para el listado y para favoritos, y el estado sigue teniendo un único dueño (`FavoritesService` vía la vista). `Loader` y `EmptyState` cubren carga, vacío y error con `@if` y proyección de contenido para acciones opcionales.
 - **Tema visual con tokens CSS:** variables en `styles.scss` para color, tipografía, radios y sombra; fondo oscuro con acentos verde portal, tipografía *Fredoka* para títulos y *Nunito Sans* para texto. Los estados `Alive`/`Dead`/`unknown` se diferencian por color y texto (no solo color), y se respeta `prefers-reduced-motion`.
+- **Búsqueda optimizada con RxJS:** el input del buscador alimenta un `Subject` que pasa por `debounceTime(400)` (espera a que el usuario deje de escribir) y `distinctUntilChanged()` (no repite la misma consulta). Las consultas se disparan con un `Subject<CharacterQuery>` que usa `switchMap`, cancelando la petición anterior si llega una nueva búsqueda, filtro o página. Cambiar búsqueda o estado vuelve a la página 1.
+- **Estados de UI explícitos:** el listado distingue carga (`Loader`), error real de red/servidor (estado con botón Reintentar), resultado vacío (el `404` normalizado del servicio o `results: []`) y datos. El detalle distingue `404`/id inválido ("Personaje no encontrado") de un error general.
+- **Lazy loading verificado en el build:** `loadComponent` genera chunks separados para `characters`, `character-detail` y `favorites`, manteniendo el bundle inicial en ~285 kB (81 kB transferidos).
+- **Favoritos compartidos entre vistas:** la tarjeta emite el evento de favorito y cada vista llama a `FavoritesService.toggle/remove`; el header refleja el contador con un `computed` del servicio.
 
 ## Docker
 

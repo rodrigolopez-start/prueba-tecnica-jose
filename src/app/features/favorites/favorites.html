@@ -1,0 +1,30 @@
+<section class="hero">
+  <h1 class="hero__title">Favoritos</h1>
+  <p class="hero__subtitle">
+    @if (favoritesService.count() > 0) {
+      Tenés {{ favoritesService.count() }} personaje(s) guardado(s) en este dispositivo.
+    } @else {
+      Guardá personajes para encontrarlos rápido acá.
+    }
+  </p>
+</section>
+
+@if (favoritesService.favorites().length === 0) {
+  <app-empty-state
+    icon="⭐"
+    title="Todavía no hay favoritos"
+    message="Explorá los personajes y tocá la estrella para guardarlos."
+  >
+    <a class="btn" routerLink="/characters">Explorar personajes</a>
+  </app-empty-state>
+} @else {
+  <div class="grid">
+    @for (character of favoritesService.favorites(); track character.id) {
+      <app-character-card
+        [character]="character"
+        [isFavorite]="true"
+        (favoriteToggled)="favoritesService.remove($event.id)"
+      />
+    }
+  </div>
+}
