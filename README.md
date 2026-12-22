@@ -19,7 +19,7 @@ El desarrollo se organiza por fases:
 - [x] **Fase 2:** modelos y servicios (`CharacterService`, `FavoritesService`)
 - [x] **Fase 3:** componentes compartidos (tarjeta, loader, estado vacío)
 - [x] **Fase 4:** vistas de listado, detalle, favoritos y routing
-- [ ] **Fase 5:** pruebas unitarias, Docker y documentación final
+- [x] **Fase 5:** pruebas unitarias, Docker y documentación final
 
 ## Instalación y ejecución local
 
@@ -37,6 +37,18 @@ La aplicación queda disponible en `http://localhost:4200`.
 ```bash
 npm test
 ```
+
+Para ejecutarlas una sola vez en modo headless (CI o terminal sin navegador visible):
+
+```bash
+npx ng test --watch=false --browsers=ChromeHeadless
+```
+
+Cobertura actual (Jasmine + Karma, 15 specs):
+
+- `FavoritesService`: lista vacía inicial, alta con persistencia en `localStorage`, prevención de duplicados por `id`, baja, `toggle`, carga desde storage existente, JSON corrupto y entradas inválidas.
+- `CharacterService` con `HttpTestingController`: envío de `page`, `name` (con `trim`) y `status`; omisión de parámetros vacíos; `404` normalizado a página vacía; propagación de errores no-404; obtención de un personaje por `id`.
+- `App`: creación del componente y render de marca y navegación.
 
 ## Build de producción
 
@@ -64,6 +76,8 @@ src/app/
 └── app.ts               # Componente raíz (header, navegación, outlet y footer)
 ```
 
+En la raíz del repositorio también están `Dockerfile`, `.dockerignore` y `nginx.conf` para la ejecución en contenedor.
+
 ## Rutas
 
 | Ruta | Vista |
@@ -88,7 +102,24 @@ src/app/
 - **Estados de UI explícitos:** el listado distingue carga (`Loader`), error real de red/servidor (estado con botón Reintentar), resultado vacío (el `404` normalizado del servicio o `results: []`) y datos. El detalle distingue `404`/id inválido ("Personaje no encontrado") de un error general.
 - **Lazy loading verificado en el build:** `loadComponent` genera chunks separados para `characters`, `character-detail` y `favorites`, manteniendo el bundle inicial en ~285 kB (81 kB transferidos).
 - **Favoritos compartidos entre vistas:** la tarjeta emite el evento de favorito y cada vista llama a `FavoritesService.toggle/remove`; el header refleja el contador con un `computed` del servicio.
+- **Tests de servicios sin red real:** `CharacterService` se prueba con `provideHttpClientTesting()` y `HttpTestingController`, verificando URL, método y query params y simulando respuestas con `flush` (incluido el `404`). `FavoritesService` no tiene dependencias inyectadas, así que se instancia directo y se limpia `localStorage` en cada test para evitar interferencias.
+- **Dockerfile multi-stage:** la etapa de build usa `node:22-alpine` con `npm ci` (instalación reproducible desde el lockfile) y compila con `npm run build`; la etapa final usa `nginx:1.27-alpine` y copia solo los archivos estáticos. La imagen final no incluye Node, `node_modules` ni código fuente.
+- **Nginx para SPA:** `try_files $uri $uri/ /index.html;` devuelve `index.html` en rutas como `/character/1` para que Angular Router las resuelva al refrescar o entrar por URL directa. Los assets con hash se cachean 30 días y `index.html` se sirve con `no-cache` para no quedar pegado a una versión vieja. Además se habilita gzip para texto, JS, JSON y SVG.
 
 ## Docker
 
-Pendiente de completar en la Fase 5 (Dockerfile multi-stage con Node + Nginx y `nginx.conf` para SPA routing).
+Requisitos: Docker Desktop (o Docker Engine) en ejecución.
+
+Construir la imagen:
+
+```bash
+docker build -t rick-and-morty-explorer .
+```
+
+Ejecutar el contenedor:
+
+```bash
+docker run --rm -p 8080:80 rick-and-morty-explorer
+```
+
+Luego abrir `http://localhost:8080`. Probar también una ruta directa como `http://localhost:8080/character/1` y refrescar la página: Nginx debe devolver la SPA sin 404.
