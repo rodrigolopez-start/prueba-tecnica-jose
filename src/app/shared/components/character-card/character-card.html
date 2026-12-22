@@ -1,0 +1,35 @@
+<article class="card">
+  <a
+    class="card__media"
+    [routerLink]="['/character', character().id]"
+    [attr.aria-label]="'Ver detalle de ' + character().name"
+  >
+    <img [src]="character().image" [alt]="character().name" loading="lazy" />
+    <span class="status" [class]="'status status--' + character().status.toLowerCase()">
+      <span class="status__dot" aria-hidden="true"></span>
+      {{ character().status }}
+    </span>
+  </a>
+
+  <div class="card__body">
+    <div class="card__text">
+      <h3 class="card__name">
+        <a [routerLink]="['/character', character().id]">{{ character().name }}</a>
+      </h3>
+      <p class="card__species">{{ character().species }}</p>
+    </div>
+
+    <button
+      type="button"
+      class="fav"
+      [class.fav--active]="isFavorite()"
+      [attr.aria-pressed]="isFavorite()"
+      [attr.aria-label]="
+        (isFavorite() ? 'Quitar de favoritos a ' : 'Agregar a favoritos a ') + character().name
+      "
+      (click)="toggleFavorite()"
+    >
+      {{ isFavorite() ? '★' : '☆' }}
+    </button>
+  </div>
+</article>
