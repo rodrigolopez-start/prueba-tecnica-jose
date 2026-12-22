@@ -108,18 +108,81 @@ En la raíz del repositorio también están `Dockerfile`, `.dockerignore` y `ngi
 
 ## Docker
 
-Requisitos: Docker Desktop (o Docker Engine) en ejecución.
+La aplicación se puede ejecutar sin instalar Node ni Angular, usando solo Docker. La imagen compila el proyecto en una etapa con Node y sirve los archivos estáticos con Nginx.
 
-Construir la imagen:
+### 1. Instalar Docker
+
+- **Windows y macOS:** descargar e instalar [Docker Desktop](https://www.docker.com/products/docker-desktop/). En Windows, Docker Desktop usa WSL 2; si lo pide, habilitar la virtualización y reiniciar.
+- **Linux:** instalar [Docker Engine](https://docs.docker.com/engine/install/) y asegurarse de que el servicio esté iniciado (`sudo systemctl start docker`).
+- En Windows y macOS, **abrir Docker Desktop y esperar a que el motor termine de iniciar** antes de ejecutar cualquier comando.
+
+Verificar que Docker responde:
+
+```bash
+docker --version
+docker info
+```
+
+Si `docker info` muestra un error de conexión al daemon, Docker Desktop todavía no terminó de iniciar (o el servicio de Docker Engine está detenido).
+
+### 2. Obtener el código
+
+```bash
+git clone https://github.com/rodrigolopez-start/prueba-tecnica-jose.git
+cd prueba-tecnica-jose
+```
+
+### 3. Construir la imagen
+
+Desde la raíz del proyecto (donde está el `Dockerfile`):
 
 ```bash
 docker build -t rick-and-morty-explorer .
 ```
 
-Ejecutar el contenedor:
+La primera vez descarga las imágenes base de Node y Nginx y las dependencias de npm, por lo que puede tardar unos minutos. Los builds siguientes reutilizan la caché de capas.
+
+### 4. Ejecutar el contenedor
+
+En primer plano (los logs de Nginx se ven en la terminal y se detiene con `Ctrl+C`):
 
 ```bash
 docker run --rm -p 8080:80 rick-and-morty-explorer
 ```
 
-Luego abrir `http://localhost:8080`. Probar también una ruta directa como `http://localhost:8080/character/1` y refrescar la página: Nginx debe devolver la SPA sin 404.
+O en segundo plano:
+
+```bash
+docker run -d --name rick-and-morty-explorer -p 8080:80 rick-and-morty-explorer
+docker logs -f rick-and-morty-explorer
+```
+
+El parámetro `-p 8080:80` publica el puerto 80 del contenedor en el `8080` de la máquina local.
+
+### 5. Abrir la aplicación
+
+Navegar a `http://localhost:8080`.
+
+Comprobaciones rápidas:
+
+- Entrar directo a `http://localhost:8080/characters`, `http://localhost:8080/character/1` y `http://localhost:8080/favorites`, y refrescar en cada una: Nginx debe devolver la SPA (sin 404) y Angular Router resuelve la ruta.
+- Probar búsqueda, filtro por estado y paginación (requiere acceso a internet desde el navegador para consumir `rickandmortyapi.com`).
+- Agregar un favorito y recargar: debe persistir en `localStorage`.
+
+### 6. Detener y limpiar
+
+Si se ejecutó en segundo plano:
+
+```bash
+docker stop rick-and-morty-explorer
+docker rm rick-and-morty-explorer
+```
+
+Si se ejecutó con `--rm` en primer plano, alcanza con `Ctrl+C`; el contenedor se elimina solo.
+
+### Problemas comunes
+
+- **El puerto 8080 está ocupado:** usar otro puerto local, por ejemplo `docker run --rm -p 8081:80 rick-and-morty-explorer` y abrir `http://localhost:8081`.
+- **`Cannot connect to the Docker daemon`:** abrir Docker Desktop (o iniciar el servicio de Docker) y esperar a que termine de arrancar.
+- **Cambios en el código que no se reflejan:** volver a construir la imagen con `docker build -t rick-and-morty-explorer .` y ejecutar un contenedor nuevo; los contenedores no toman cambios del código local automáticamente.
+- **Ver contenedores activos:** `docker ps`.
