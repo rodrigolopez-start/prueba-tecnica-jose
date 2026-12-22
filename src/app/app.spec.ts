@@ -11,12 +11,12 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('should create the app', () => {
+  it('se crea correctamente', () => {
     const fixture = TestBed.createComponent(App);
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should render the brand and main navigation', () => {
+  it('muestra la marca y la navegación principal', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
 
