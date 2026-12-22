@@ -130,6 +130,7 @@ Si `docker info` muestra un error de conexión al daemon, Docker Desktop todaví
 ```bash
 git clone https://github.com/rodrigolopez-start/prueba-tecnica-jose.git
 cd prueba-tecnica-jose
+git switch feat/rick-and-morty-explorer
 ```
 
 ### 3. Construir la imagen
